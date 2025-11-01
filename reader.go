@@ -219,9 +219,9 @@ func NewFile(k *aws.SigningKey, bucket, object, etag string, size int64) *File {
 
 // Open performs a GET on an S3 object
 // and returns the associated File.
-func Open(k *aws.SigningKey, bucket, object string, contents bool) (*File, error) {
+func Open(k *aws.SigningKey, bucket, object string, contents bool, preread bool) (*File, error) {
 	f := new(File)
-	err := f.open(k, bucket, object, contents)
+	err := f.open(k, bucket, object, contents, preread)
 	if err != nil {
 		return nil, err
 	}
@@ -254,7 +254,7 @@ func flakyDo(cl *http.Client, req *http.Request) (*http.Response, error) {
 	return cl.Do(req)
 }
 
-func (f *File) open(k *aws.SigningKey, bucket, object string, contents bool) error {
+func (f *File) open(k *aws.SigningKey, bucket, object string, contents bool, preread bool) error {
 	body, err := f.Reader.open(k, bucket, object, true)
 	if err != nil {
 		if body != nil {
@@ -268,6 +268,7 @@ func (f *File) open(k *aws.SigningKey, bucket, object string, contents bool) err
 	}
 	f.body = body
 	f.ctx = context.Background()
+	f.preread = preread
 	return nil
 }
 

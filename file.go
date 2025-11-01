@@ -30,10 +30,11 @@ import (
 
 // File implements fs.File
 type File struct {
-	Reader                 // Reader is a reader that points to the associated s3 object.
-	ctx    context.Context // from parent bucket
-	body   io.ReadCloser   // actual body; populated lazily
-	pos    int64           // current read offset
+	Reader                  // Reader is a reader that points to the associated s3 object.
+	ctx     context.Context // from parent bucket
+	body    io.ReadCloser   // actual body; populated lazily
+	pos     int64           // current read offset
+	preread bool            // read ahead
 }
 
 // Name implements fs.FileInfo.Name
@@ -86,7 +87,14 @@ func (f *File) Read(p []byte) (int, error) {
 		return 0, err
 	}
 
-	f.body, err = f.Reader.RangeReader(f.pos, f.Size()-f.pos)
+	endRange := f.Size() - f.pos
+	if !f.preread {
+		// either read enough data for the buffer provided, or
+		// read until the end of the file, whichever is less.
+		endRange = min(f.pos+int64(len(p)), endRange)
+	}
+
+	f.body, err = f.Reader.RangeReader(f.pos, endRange)
 	if err != nil {
 		return 0, err
 	}
