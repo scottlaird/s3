@@ -31,10 +31,11 @@ import (
 
 // Bucket implements fs.FS, fs.ReadDirFS, and fs.SubFS.
 type Bucket struct {
-	key    *aws.SigningKey // signing key
-	bkt    string          // bucket name
-	Client *http.Client    // HTTP client used for requests, if nil then DefaultClient is used
-	Lazy   bool            // If true, causes the initial Open call to use a HEAD operation rather than a GET operation.
+	key       *aws.SigningKey // signing key
+	bkt       string          // bucket name
+	Client    *http.Client    // HTTP client used for requests, if nil then DefaultClient is used
+	Lazy      bool            // If true, causes the initial Open call to use a HEAD operation rather than a GET operation.
+	NoPreread bool            // if true, causes Read to only read the requested range, rather than pre-reading the entire object into memory.
 }
 
 // NewBucket creates a new Bucket instance.
@@ -134,7 +135,7 @@ func (b *Bucket) Open(name string) (fs.File, error) {
 		// try a HEAD or GET operation; these
 		// are cheaper and faster than
 		// full listing operations
-		f, err := Open(b.key, b.bkt, name, !b.Lazy)
+		f, err := Open(b.key, b.bkt, name, !b.Lazy, !b.NoPreread)
 		if err == nil || !errors.Is(err, fs.ErrNotExist) {
 			return f, err
 		}

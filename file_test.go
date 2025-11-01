@@ -40,7 +40,7 @@ func TestFile_BasicProperties(t *testing.T) {
 	etag := mockServer.PutObject(objectKey, content)
 
 	// Open the file
-	file, err := Open(key, bucket, objectKey, false)
+	file, err := Open(key, bucket, objectKey, false, true)
 	assert.NoError(t, err)
 	defer file.Close()
 
@@ -89,7 +89,7 @@ func TestFile_ReadOperations(t *testing.T) {
 	mockServer.PutObject(objectKey, content)
 
 	// Test full read
-	file, err := Open(key, bucket, objectKey, true)
+	file, err := Open(key, bucket, objectKey, true, true)
 	assert.NoError(t, err)
 	defer file.Close()
 
@@ -98,7 +98,7 @@ func TestFile_ReadOperations(t *testing.T) {
 	assert.Equal(t, content, readContent)
 
 	// Test partial reads
-	file2, err := Open(key, bucket, objectKey, false)
+	file2, err := Open(key, bucket, objectKey, false, true)
 	assert.NoError(t, err)
 	defer file2.Close()
 
@@ -127,7 +127,7 @@ func TestFile_SeekOperations(t *testing.T) {
 	objectKey := "test/seek-test.txt"
 	mockServer.PutObject(objectKey, content)
 
-	file, err := Open(key, bucket, objectKey, false)
+	file, err := Open(key, bucket, objectKey, false, true)
 	assert.NoError(t, err)
 	defer file.Close()
 
@@ -184,7 +184,7 @@ func TestFile_EmptyFile(t *testing.T) {
 	objectKey := "test/empty.txt"
 	mockServer.PutObject(objectKey, []byte{})
 
-	file, err := Open(key, bucket, objectKey, true)
+	file, err := Open(key, bucket, objectKey, true, true)
 	assert.NoError(t, err)
 	defer file.Close()
 
@@ -210,7 +210,7 @@ func TestFile_LazyLoading(t *testing.T) {
 	mockServer.PutObject(objectKey, content)
 
 	// Open without contents (lazy loading)
-	file, err := Open(key, bucket, objectKey, false)
+	file, err := Open(key, bucket, objectKey, false, true)
 	assert.NoError(t, err)
 	defer file.Close()
 
@@ -242,7 +242,7 @@ func TestFile_ModTime(t *testing.T) {
 	mockServer.PutObject(objectKey, content)
 	afterPut := time.Now()
 
-	file, err := Open(key, bucket, objectKey, false)
+	file, err := Open(key, bucket, objectKey, false, true)
 	assert.NoError(t, err)
 	defer file.Close()
 
@@ -265,7 +265,7 @@ func TestFile_ErrorHandling(t *testing.T) {
 	key.BaseURI = mockServer.URL()
 
 	// Test opening non-existent file
-	_, err := Open(key, bucket, "nonexistent.txt", false)
+	_, err := Open(key, bucket, "nonexistent.txt", false, true)
 	assert.Error(t, err)
 	assert.ErrorIs(t, err, fs.ErrNotExist)
 }
@@ -282,7 +282,7 @@ func TestFile_ContextCancellation(t *testing.T) {
 	objectKey := "test/context.txt"
 	mockServer.PutObject(objectKey, content)
 
-	file, err := Open(key, bucket, objectKey, false)
+	file, err := Open(key, bucket, objectKey, false, true)
 	assert.NoError(t, err)
 	defer file.Close()
 
@@ -311,7 +311,7 @@ func TestFile_PathOperations(t *testing.T) {
 	objectKey := "dir/subdir/file.txt"
 	mockServer.PutObject(objectKey, content)
 
-	file, err := Open(key, bucket, objectKey, false)
+	file, err := Open(key, bucket, objectKey, false, true)
 	assert.NoError(t, err)
 	defer file.Close()
 
@@ -339,7 +339,7 @@ func TestFile_ReadRetry(t *testing.T) {
 	objectKey := "test/retry.txt"
 	mockServer.PutObject(objectKey, content)
 
-	file, err := Open(key, bucket, objectKey, false)
+	file, err := Open(key, bucket, objectKey, false, true)
 	assert.NoError(t, err)
 	defer file.Close()
 
